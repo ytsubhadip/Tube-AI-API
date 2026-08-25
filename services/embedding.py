@@ -3,26 +3,23 @@ import os
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from google import genai
 
-
 import chromadb
 from chromadb.utils import embedding_functions
 from sentence_transformers import SentenceTransformer
 
-from config import GOOGLE_API_KEY
-from config import HF_TOKEN
+from config import GOOGLE_API_KEY, HF_TOKEN
 
-# chromaDB model configer
-model = SentenceTransformer("all-MiniLM-L6-v2") 
+# ChromaDB embedding model configuration
+model = SentenceTransformer("all-MiniLM-L6-v2")
 
 
 def _gemini_text_to_vector(document: str):
-
-    """ this function user for conver long text into small chunks and srote them to a vector database"""
-    # gemini embadding model configer
+    """This function is used to convert long text into small chunks and store them in a vector database."""
+    # Gemini embedding model configuration
     client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
     
     try:
-        embaddings = []
+        embeddings = []
         text_splitter = RecursiveCharacterTextSplitter(chunk_size=200, chunk_overlap=0)
         chunks = text_splitter.split_text(document)
         for chunk in chunks:
@@ -30,62 +27,51 @@ def _gemini_text_to_vector(document: str):
                 model="gemini-embedding-001",
                 contents=chunk
             )
-            embaddings.append(response.embeddings[0].values)
-
+            embeddings.append(response.embeddings[0].values)
 
     except Exception as e:
-        print(f"Error:{e}")
-        embaddings=[]
+        print(f"Error: {e}")
+        embeddings = []
 
-    return embaddings
+    return embeddings
 
 
-def _chromadb_text_to_vector(document: str, video_id:str):
-    print("Video_id", video_id)
+def _chromadb_text_to_vector(document: str, video_id: str):
+    print("Video_id:", video_id)
 
-  
     client = chromadb.PersistentClient(path="./chroma_db")
     collection = client.get_or_create_collection(
         name=f"{video_id}"
     )
 
     try:
-
-        # generate chunks
-        text_split = RecursiveCharacterTextSplitter(chunk_size = 200, chunk_overlap = 0)
+        # Generate chunks
+        text_split = RecursiveCharacterTextSplitter(chunk_size=200, chunk_overlap=0)
         chunks = text_split.split_text(document)
 
+        # Generate embeddings
+        embeddings = model.encode(chunks).tolist()
 
-        #generate embadding 
-        embadding = model.encode(chunks).tolist()
-
-        # generate ids
+        # Generate IDs
         ids = [f"{video_id}_chunk{i}" for i in range(len(chunks))]
 
-        #metadata
+        # Metadata
         metadata = [{
-            "video_id":video_id,
+            "video_id": video_id,
             "chunk_number": i
-            }
+        }
             for i in range(len(chunks))
-            ]
+        ]
 
-        # store data in chromaDB
-        collection.add(
+        # Store or update data in ChromaDB
+        collection.upsert(
             ids=ids,
             documents=chunks,
-            embeddings=embadding,
+            embeddings=embeddings,
             metadatas=metadata
-            )
-     
+        )
 
-        return {"message": "✅ Data stored successfully!","video_id": video_id}
+        return {"message": "✅ Data stored successfully!", "video_id": video_id}
     except Exception as e:
         raise Exception(f"error: {e}")
-       
-    
 
-
-
-       
-     

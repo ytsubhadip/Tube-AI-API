@@ -6,37 +6,40 @@ from langfuse.openai import OpenAI
 
 load_dotenv()
 
-# Configure the OpenAI client to use http://localhost:11434/v1 as base url
+# Configure the client to connect to Ollama (or compatible OpenAI endpoint)
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+
 client = OpenAI(
-    base_url = 'http://localhost:11434/v1',
-    api_key='ollama', # required, but unused
+    base_url=OLLAMA_BASE_URL,
+    api_key="ollama",  # required by client, but unused by local Ollama
 )
 
-def llama3_model(prompt:str, chunk_list:list):
 
+def llama3_model(prompt: str, chunk_list: list) -> str:
     try:
         response = client.chat.completions.create(
-            model="llama3.2",
+            model=os.getenv("OLLAMA_MODEL", "llama3.2"),
             messages=[
-
-                {"role": "system", "content": "You are a helpful assistant. A rag base sytem that summerize every youtube video and user aks you query about this video .We internaly pass the video some text chunk that user query related and using this you must answer this. always not tell about video chunka or anyhting not show in chat just reply only user question, also your name is tube AI"
-                "and always answer user not like a video type make user must satisfy with tou answer"
-                 },
-
-                {"role": "user", "content": f"""
-                    user: {prompt}
-                    video_chunk: {chunk_list}
-
-                """}
-
-        ]
-      
+                {
+                    "role": "system",
+                    "content": (
+                        "You are Tube AI, a helpful assistant powered by RAG. "
+                        "Your task is to answer user queries about YouTube videos based on the provided transcript chunks. "
+                        "Answer clearly, accurately, and directly using the provided context. "
+                        "Do not mention internal chunks or retrieval processes in your response."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"User query: {prompt}\nRelevant video context:\n{chunk_list}",
+                },
+            ],
         )
-        print(chunk_list)
         msg = response.choices[0].message.content
         return msg
 
     except Exception as e:
-        raise Exception(f"error:{e}")
+        raise Exception(f"error: {e}")
+
 
 
