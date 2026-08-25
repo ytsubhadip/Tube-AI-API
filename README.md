@@ -207,7 +207,7 @@ Tube-AI-API/
 │
 ├── 📁 services/
 │   ├── 📝 chunk_extractor.py
-│   ├── 🧠 embadding.py
+│   ├── 🧠 embedding.py
 │   ├── 🔎 query.py
 │   └── 🦙 ollama_connection.py
 │
@@ -364,7 +364,7 @@ Health/welcome endpoint.
 
 ---
 
-# 🎥 `POST /yourube_url`
+# 🎥 `POST /youtube_url`
 
 > Ingest a YouTube video into the vector database.
 
@@ -451,7 +451,7 @@ Answer
 ### Step 1 — Add a video
 
 ```http
-POST /yourube_url
+POST /youtube_url
 ```
 
 ```json
@@ -505,7 +505,7 @@ Responsible for:
 
 ## 🧠 Embedding Pipeline
 
-`embadding.py`
+`embedding.py`
 
 The current embedding pipeline:
 
