@@ -1,5 +1,4 @@
 import os
-from typing import Any, Dict
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -42,8 +41,10 @@ async def text_extractor(data: UserURL):
         result = chunk_extractor(data.url)
         res = _chromadb_text_to_vector(result["text"], result["video_id"])
         return res
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=f"Invalid YouTube URL: {e}")
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to process YouTube URL: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to process YouTube video: {e}")
 
 
 # Deprecated alias to maintain backward compatibility with old typo

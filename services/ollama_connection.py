@@ -17,6 +17,12 @@ client = OpenAI(
 
 def llama3_model(prompt: str, chunk_list: list) -> str:
     try:
+        # Join chunks into clean plain text rather than passing Python list repr
+        if isinstance(chunk_list, list):
+            context_text = "\n\n".join(str(chunk) for chunk in chunk_list)
+        else:
+            context_text = str(chunk_list)
+
         response = client.chat.completions.create(
             model=os.getenv("OLLAMA_MODEL", "llama3.2"),
             messages=[
@@ -31,7 +37,7 @@ def llama3_model(prompt: str, chunk_list: list) -> str:
                 },
                 {
                     "role": "user",
-                    "content": f"User query: {prompt}\nRelevant video context:\n{chunk_list}",
+                    "content": f"User query: {prompt}\n\nRelevant video context:\n{context_text}",
                 },
             ],
         )

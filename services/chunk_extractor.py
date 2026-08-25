@@ -7,8 +7,8 @@ api = YouTubeTranscriptApi()
 
 def extract_video_id(url: str) -> str:
     """Extract 11-character YouTube video ID from various URL formats."""
-    # Matches watch?v=..., youtu.be/..., shorts/..., embed/..., or plain 11-char ID
-    pattern = r"(?:v=|\/embed\/|\/shorts\/|youtu\.be\/|^)([a-zA-Z0-9_-]{11})(?:[?&]|$)"
+    # Matches watch?v=..., youtu.be/..., shorts/..., embed/..., or plain 11-char ID (handling ?, &, #, / or end)
+    pattern = r"(?:v=|\/embed\/|\/shorts\/|youtu\.be\/|^)([a-zA-Z0-9_-]{11})(?:[?&#/]|$)"
     match = re.search(pattern, url.strip())
     if match:
         return match.group(1)

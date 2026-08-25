@@ -1,13 +1,9 @@
 import os
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from google import genai
-
 import chromadb
-from chromadb.utils import embedding_functions
+from google import genai
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
-
-from config import GOOGLE_API_KEY, HF_TOKEN
 
 # ChromaDB embedding model configuration
 model = SentenceTransformer("all-MiniLM-L6-v2")
